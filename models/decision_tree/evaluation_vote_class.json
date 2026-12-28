@@ -1,0 +1,221 @@
+{
+  "target": "vote_class",
+  "rows": {
+    "total": 4803,
+    "train": 3362,
+    "validation": 720,
+    "test": 721
+  },
+  "feature_count": 1039,
+  "best_validation_params": {
+    "criterion": "gini",
+    "max_depth": 8,
+    "min_samples_split": 10,
+    "min_samples_leaf": 10,
+    "random_state": 42
+  },
+  "validation_macro_f1": 0.5567155607091929,
+  "test_metrics": {
+    "accuracy": 0.5381414701803051,
+    "precision_macro": 0.5367842933748487,
+    "recall_macro": 0.5373871855831557,
+    "f1_macro": 0.5368170062696066,
+    "confusion_matrix": [
+      [
+        145,
+        68,
+        20
+      ],
+      [
+        69,
+        95,
+        72
+      ],
+      [
+        32,
+        72,
+        148
+      ]
+    ],
+    "classification_report": {
+      "0": {
+        "precision": 0.5894308943089431,
+        "recall": 0.6223175965665236,
+        "f1-score": 0.605427974947808,
+        "support": 233.0
+      },
+      "1": {
+        "precision": 0.40425531914893614,
+        "recall": 0.4025423728813559,
+        "f1-score": 0.4033970276008493,
+        "support": 236.0
+      },
+      "2": {
+        "precision": 0.6166666666666667,
+        "recall": 0.5873015873015873,
+        "f1-score": 0.6016260162601627,
+        "support": 252.0
+      },
+      "accuracy": 0.5381414701803051,
+      "macro avg": {
+        "precision": 0.5367842933748487,
+        "recall": 0.5373871855831557,
+        "f1-score": 0.5368170062696066,
+        "support": 721.0
+      },
+      "weighted avg": {
+        "precision": 0.5383379385480341,
+        "recall": 0.5381414701803051,
+        "f1-score": 0.537969726455202,
+        "support": 721.0
+      }
+    }
+  },
+  "tuning_results": [
+    {
+      "criterion": "gini",
+      "max_depth": 8,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.5567155607091929
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.5457008331344101
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 5,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.5414269709929745
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 8,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.5409558695321078
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 8,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.5394366758806702
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.5377991761912
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.5377441480538218
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 8,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.5349040866343998
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 5,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.5340931789551872
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 5,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.5327349861448295
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 8,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.527200536885767
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 12,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.5258281452813893
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 8,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.5175355381237735
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 12,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.5166459735199093
+    },
+    {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.5146681495109817
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.514410184630334
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 12,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.511068335974337
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 12,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.5107447091430699
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 12,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.5063178826406923
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.5030187776195467
+    },
+    {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.5024525982009966
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 12,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.49412840791056095
+    },
+    {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.48972749323645753
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.4866119891094829
+    }
+  ],
+  "model_file": "models\\decision_tree\\decision_tree_vote_class.joblib"
+}
