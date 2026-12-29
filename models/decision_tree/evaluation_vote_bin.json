@@ -1,0 +1,208 @@
+{
+  "target": "vote_bin",
+  "rows": {
+    "total": 4803,
+    "train": 3362,
+    "validation": 720,
+    "test": 721
+  },
+  "feature_count": 1039,
+  "best_validation_params": {
+    "criterion": "entropy",
+    "max_depth": 12,
+    "min_samples_split": 10,
+    "min_samples_leaf": 5,
+    "random_state": 42
+  },
+  "validation_macro_f1": 0.7221879244351155,
+  "test_metrics": {
+    "accuracy": 0.7184466019417476,
+    "precision_macro": 0.7166468893032717,
+    "recall_macro": 0.7191084788029924,
+    "f1_macro": 0.7168583450210378,
+    "confusion_matrix": [
+      [
+        232,
+        88
+      ],
+      [
+        115,
+        286
+      ]
+    ],
+    "classification_report": {
+      "0": {
+        "precision": 0.6685878962536023,
+        "recall": 0.725,
+        "f1-score": 0.6956521739130435,
+        "support": 320.0
+      },
+      "1": {
+        "precision": 0.7647058823529411,
+        "recall": 0.713216957605985,
+        "f1-score": 0.7380645161290322,
+        "support": 401.0
+      },
+      "accuracy": 0.7184466019417476,
+      "macro avg": {
+        "precision": 0.7166468893032717,
+        "recall": 0.7191084788029924,
+        "f1-score": 0.7168583450210378,
+        "support": 721.0
+      },
+      "weighted avg": {
+        "precision": 0.7220460272186993,
+        "recall": 0.7184466019417476,
+        "f1-score": 0.7192407304021025,
+        "support": 721.0
+      }
+    }
+  },
+  "tuning_results": [
+    {
+      "criterion": "entropy",
+      "max_depth": 12,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.7221879244351155
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 8,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.7138690186818529
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 8,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.7110018448333089
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 8,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.7083310828015648
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 8,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.7052803929594761
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 8,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.7024471635150167
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 12,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.6985407473580831
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 12,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.691607177310438
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 5,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.6914285714285714
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 5,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.6914285714285714
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": 5,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.6914285714285714
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 8,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.6908939014202172
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 12,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.68605054987459
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 12,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.6858687258687259
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.6841366808454716
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.6813537441128326
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.6799233052944087
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.6785708073801936
+    },
+    {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.6759331699090736
+    },
+    {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.6732777081551198
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.6706039506678069
+    },
+    {
+      "criterion": "gini",
+      "max_depth": 12,
+      "min_samples_leaf": 10,
+      "validation_f1_macro": 0.6690128330925358
+    },
+    {
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 2,
+      "validation_f1_macro": 0.6667538126361656
+    },
+    {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 5,
+      "validation_f1_macro": 0.6648064117943636
+    }
+  ],
+  "model_file": "models\\decision_tree\\decision_tree_vote_bin.joblib"
+}
