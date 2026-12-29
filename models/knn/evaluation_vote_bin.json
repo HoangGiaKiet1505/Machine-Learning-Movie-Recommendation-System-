@@ -1,0 +1,484 @@
+{
+  "target": "vote_bin",
+  "rows": {
+    "total": 4803,
+    "train": 3362,
+    "validation": 720,
+    "test": 721
+  },
+  "feature_count": 1039,
+  "best_validation_params": {
+    "n_neighbors": 41,
+    "metric": "cosine",
+    "weights": "uniform"
+  },
+  "validation_macro_f1": 0.6734784014638262,
+  "validation_accuracy": 0.6805555555555556,
+  "test_metrics": {
+    "accuracy": 0.6699029126213593,
+    "precision_macro": 0.6900008047642041,
+    "recall_macro": 0.6839892456359102,
+    "f1_macro": 0.6691232048374905,
+    "confusion_matrix": [
+      [
+        259,
+        61
+      ],
+      [
+        177,
+        224
+      ]
+    ],
+    "classification_report": {
+      "0": {
+        "precision": 0.5940366972477065,
+        "recall": 0.809375,
+        "f1-score": 0.6851851851851852,
+        "support": 320.0
+      },
+      "1": {
+        "precision": 0.7859649122807018,
+        "recall": 0.5586034912718204,
+        "f1-score": 0.6530612244897959,
+        "support": 401.0
+      },
+      "accuracy": 0.6699029126213593,
+      "macro avg": {
+        "precision": 0.6900008047642041,
+        "recall": 0.6839892456359102,
+        "f1-score": 0.6691232048374905,
+        "support": 721.0
+      },
+      "weighted avg": {
+        "precision": 0.7007817932646706,
+        "recall": 0.6699029126213593,
+        "f1-score": 0.667318738251966,
+        "support": 721.0
+      }
+    }
+  },
+  "sklearn_agreement": 1.0,
+  "tuning_results": [
+    {
+      "n_neighbors": 41,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6734784014638262,
+      "validation_accuracy": 0.6805555555555556
+    },
+    {
+      "n_neighbors": 41,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6703608979823814,
+      "validation_accuracy": 0.6777777777777778
+    },
+    {
+      "n_neighbors": 15,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6653125,
+      "validation_accuracy": 0.6694444444444444
+    },
+    {
+      "n_neighbors": 31,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.665001226993865,
+      "validation_accuracy": 0.6708333333333333
+    },
+    {
+      "n_neighbors": 31,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6647484926059597,
+      "validation_accuracy": 0.6708333333333333
+    },
+    {
+      "n_neighbors": 25,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6641975308641975,
+      "validation_accuracy": 0.6694444444444444
+    },
+    {
+      "n_neighbors": 7,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6631079848086656,
+      "validation_accuracy": 0.6666666666666666
+    },
+    {
+      "n_neighbors": 7,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6614052307350073,
+      "validation_accuracy": 0.6652777777777777
+    },
+    {
+      "n_neighbors": 9,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6612120457939273,
+      "validation_accuracy": 0.6638888888888889
+    },
+    {
+      "n_neighbors": 25,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6603746884802553,
+      "validation_accuracy": 0.6666666666666666
+    },
+    {
+      "n_neighbors": 21,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.659024195505319,
+      "validation_accuracy": 0.6638888888888889
+    },
+    {
+      "n_neighbors": 15,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6577297403042011,
+      "validation_accuracy": 0.6625
+    },
+    {
+      "n_neighbors": 21,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6557319223985891,
+      "validation_accuracy": 0.6611111111111111
+    },
+    {
+      "n_neighbors": 11,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6554380558862666,
+      "validation_accuracy": 0.6583333333333333
+    },
+    {
+      "n_neighbors": 9,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6550730282375852,
+      "validation_accuracy": 0.6583333333333333
+    },
+    {
+      "n_neighbors": 11,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.653575762770303,
+      "validation_accuracy": 0.6569444444444444
+    },
+    {
+      "n_neighbors": 5,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6447552447552447,
+      "validation_accuracy": 0.6472222222222223
+    },
+    {
+      "n_neighbors": 7,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6423852760736196,
+      "validation_accuracy": 0.6486111111111111
+    },
+    {
+      "n_neighbors": 5,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6421154794485561,
+      "validation_accuracy": 0.6486111111111111
+    },
+    {
+      "n_neighbors": 5,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6421154794485561,
+      "validation_accuracy": 0.6486111111111111
+    },
+    {
+      "n_neighbors": 5,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6418724150896102,
+      "validation_accuracy": 0.6472222222222223
+    },
+    {
+      "n_neighbors": 7,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6405632119749369,
+      "validation_accuracy": 0.6472222222222223
+    },
+    {
+      "n_neighbors": 5,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6393261830240993,
+      "validation_accuracy": 0.6416666666666667
+    },
+    {
+      "n_neighbors": 5,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.637516920382621,
+      "validation_accuracy": 0.6430555555555556
+    },
+    {
+      "n_neighbors": 11,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6365615875686643,
+      "validation_accuracy": 0.6458333333333334
+    },
+    {
+      "n_neighbors": 25,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6362252939364843,
+      "validation_accuracy": 0.6513888888888889
+    },
+    {
+      "n_neighbors": 11,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6314285714285715,
+      "validation_accuracy": 0.6416666666666667
+    },
+    {
+      "n_neighbors": 31,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6299871624086304,
+      "validation_accuracy": 0.6458333333333334
+    },
+    {
+      "n_neighbors": 25,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6283121597096188,
+      "validation_accuracy": 0.6444444444444445
+    },
+    {
+      "n_neighbors": 9,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6267849223946784,
+      "validation_accuracy": 0.6347222222222222
+    },
+    {
+      "n_neighbors": 11,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6266027647132459,
+      "validation_accuracy": 0.6375
+    },
+    {
+      "n_neighbors": 21,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6255053208046575,
+      "validation_accuracy": 0.6402777777777777
+    },
+    {
+      "n_neighbors": 11,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6253545071060304,
+      "validation_accuracy": 0.6361111111111111
+    },
+    {
+      "n_neighbors": 31,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6241830394660206,
+      "validation_accuracy": 0.6402777777777777
+    },
+    {
+      "n_neighbors": 7,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6241059713077086,
+      "validation_accuracy": 0.6347222222222222
+    },
+    {
+      "n_neighbors": 7,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6224946178472978,
+      "validation_accuracy": 0.6333333333333333
+    },
+    {
+      "n_neighbors": 9,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6217262492593324,
+      "validation_accuracy": 0.6305555555555555
+    },
+    {
+      "n_neighbors": 21,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6209490740740741,
+      "validation_accuracy": 0.6361111111111111
+    },
+    {
+      "n_neighbors": 41,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6191282268303004,
+      "validation_accuracy": 0.6388888888888888
+    },
+    {
+      "n_neighbors": 15,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.6164660082185855,
+      "validation_accuracy": 0.6305555555555555
+    },
+    {
+      "n_neighbors": 41,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6151586368977673,
+      "validation_accuracy": 0.6361111111111111
+    },
+    {
+      "n_neighbors": 31,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6139536116417369,
+      "validation_accuracy": 0.6347222222222222
+    },
+    {
+      "n_neighbors": 15,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6139379175862685,
+      "validation_accuracy": 0.6291666666666667
+    },
+    {
+      "n_neighbors": 9,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6139149500711001,
+      "validation_accuracy": 0.625
+    },
+    {
+      "n_neighbors": 9,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6139149500711001,
+      "validation_accuracy": 0.625
+    },
+    {
+      "n_neighbors": 25,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.61307514007775,
+      "validation_accuracy": 0.6319444444444444
+    },
+    {
+      "n_neighbors": 21,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6123579131448558,
+      "validation_accuracy": 0.6305555555555555
+    },
+    {
+      "n_neighbors": 31,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6122209165687427,
+      "validation_accuracy": 0.6333333333333333
+    },
+    {
+      "n_neighbors": 21,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6118645579163255,
+      "validation_accuracy": 0.6305555555555555
+    },
+    {
+      "n_neighbors": 25,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6101549524556953,
+      "validation_accuracy": 0.6291666666666667
+    },
+    {
+      "n_neighbors": 15,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.609200179984221,
+      "validation_accuracy": 0.6263888888888889
+    },
+    {
+      "n_neighbors": 15,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.609200179984221,
+      "validation_accuracy": 0.6263888888888889
+    },
+    {
+      "n_neighbors": 41,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.6035470376975485,
+      "validation_accuracy": 0.6277777777777778
+    },
+    {
+      "n_neighbors": 41,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6017756430949155,
+      "validation_accuracy": 0.6263888888888889
+    },
+    {
+      "n_neighbors": 3,
+      "metric": "cosine",
+      "weights": "uniform",
+      "validation_f1_macro": 0.6013048910097362,
+      "validation_accuracy": 0.6041666666666666
+    },
+    {
+      "n_neighbors": 3,
+      "metric": "cosine",
+      "weights": "distance",
+      "validation_f1_macro": 0.6,
+      "validation_accuracy": 0.6027777777777777
+    },
+    {
+      "n_neighbors": 3,
+      "metric": "euclidean",
+      "weights": "uniform",
+      "validation_f1_macro": 0.5971533742331289,
+      "validation_accuracy": 0.6041666666666666
+    },
+    {
+      "n_neighbors": 3,
+      "metric": "euclidean",
+      "weights": "distance",
+      "validation_f1_macro": 0.5971533742331289,
+      "validation_accuracy": 0.6041666666666666
+    },
+    {
+      "n_neighbors": 3,
+      "metric": "manhattan",
+      "weights": "uniform",
+      "validation_f1_macro": 0.5734989081368729,
+      "validation_accuracy": 0.5791666666666667
+    },
+    {
+      "n_neighbors": 3,
+      "metric": "manhattan",
+      "weights": "distance",
+      "validation_f1_macro": 0.5734989081368729,
+      "validation_accuracy": 0.5791666666666667
+    }
+  ],
+  "model_file": "models\\knn\\knn_vote_bin.joblib"
+}
