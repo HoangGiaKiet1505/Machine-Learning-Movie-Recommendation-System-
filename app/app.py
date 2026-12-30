@@ -1,15 +1,18 @@
 
 import sys
+import textwrap
 from pathlib import Path
+from html import escape
 
-import streamlit as st
-import pandas as pd
-import numpy as np
 import joblib
+import numpy as np
+import pandas as pd
+import streamlit as st
+from sklearn.metrics.pairwise import cosine_similarity
 
 
 # =========================================================
-# 1. PROJECT PATH
+# 1. PROJECT PATHS & MODEL CONFIGURATION
 # =========================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -37,113 +40,131 @@ MODEL_FILES = {
     },
 }
 
-# Add src directory so Python can import Random Forest module
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from random_forest_vinh import RandomForestManual
+try:
+    from random_forest_vinh import RandomForestManual
+except ImportError:
+    RandomForestManual = None
 
 
 # =========================================================
-# 2. STREAMLIT CONFIG
+# 2. STREAMLIT CONFIG & CSS
 # =========================================================
 
 st.set_page_config(
-    page_title="MovieMind | Cinema Edition",
+    page_title="MovieMind | Movie Recommendation",
     page_icon="🎬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-
-# =========================================================
-# 3. CSS
-# =========================================================
-
-st.markdown(
+st.html(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
     .stApp {
-        background-color: #111111;
-        color: #F5F5F5;
+        background:
+            radial-gradient(circle at 80% 0%, rgba(112, 49, 22, .20), transparent 30%),
+            #101012;
+        color: #F4F0EA;
+        font-family: 'DM Sans', sans-serif;
     }
 
     [data-testid="stSidebar"] {
-        background-color: #191919;
-        border-right: 1px solid #333333;
+        background: #181719;
+        border-right: 1px solid #302B2A;
     }
 
-    .main-title {
-        color: #F5B942;
-        font-size: 42px;
+    .hero {
+        padding: 34px 36px;
+        border: 1px solid #493124;
+        border-radius: 22px;
+        background: linear-gradient(
+            115deg,
+            rgba(52,29,22,.96),
+            rgba(25,24,27,.96)
+        );
+        margin: 8px 0 26px 0;
+    }
+
+    .hero-kicker {
+        color: #E8A45C;
+        letter-spacing: 3px;
+        font-size: 11px;
         font-weight: 800;
-        margin-bottom: 5px;
     }
 
-    .sub-title {
-        color: #AAAAAA;
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        color: #FFF8F0;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 800;
+        line-height: 1.1;
+        margin: 10px 0;
+    }
+
+    .hero-copy {
+        color: #C9BDB5;
         font-size: 15px;
-        margin-bottom: 25px;
+        max-width: 650px;
     }
 
     .movie-card {
-        background-color: #1D1D1D;
-        border: 1px solid #333333;
-        border-radius: 12px;
-        padding: 18px;
+        background: linear-gradient(160deg, #242124, #19181A);
+        border: 1px solid #393235;
+        border-radius: 15px;
+        padding: 15px;
+        min-height: 150px;
         margin-bottom: 12px;
     }
 
-    .movie-name {
-        color: #F5B942;
-        font-size: 17px;
-        font-weight: bold;
+    .movie-rank {
+        color: #E8A45C;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
     }
 
-    .movie-info {
-        color: #BBBBBB;
+    .movie-title {
+        color: #FFF7EF;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 8px 0;
+    }
+
+    .movie-meta {
+        color: #AAA1A0;
+        font-size: 12px;
+    }
+
+    .similarity {
+        color: #E8A45C;
         font-size: 13px;
-    }
-
-    .metric-card {
-        background-color: #1D1D1D;
-        padding: 20px;
-        border-radius: 12px;
-        border-left: 4px solid #F5B942;
+        font-weight: 700;
+        margin-top: 10px;
     }
 
     h1, h2, h3 {
-        color: #F5B942 !important;
+        color: #F2C18D !important;
     }
 
     div[data-baseweb="select"] {
-        background-color: #292929;
-    }
-
-    .stButton button {
-        background-color: #E66B27;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: bold;
-    }
-
-    .stButton button:hover {
-        background-color: #F5B942;
-        color: #111111;
+        background-color: #242124;
     }
 
     footer {
         visibility: hidden;
     }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 
 # =========================================================
-# 4. LOAD DATA
+# 3. LOAD DATA & MODELS
 # =========================================================
 
 @st.cache_data
@@ -158,18 +179,13 @@ def load_data():
     if "title" not in df.columns:
         raise ValueError("Dataset không có cột title.")
 
-    df = df.dropna(subset=["title"]).reset_index(drop=True)
+    return df.dropna(
+        subset=["title"]
+    ).reset_index(drop=True)
 
-    return df
-
-
-# =========================================================
-# 5. LOAD MODEL
-# =========================================================
 
 @st.cache_resource
 def load_artifact(algorithm, target):
-
     model_path = (
         MODEL_DIRS[algorithm]
         / MODEL_FILES[algorithm][target]
@@ -184,328 +200,371 @@ def load_artifact(algorithm, target):
 
 
 # =========================================================
-# 6. PREPROCESSING
+# 4. PREPROCESSING
 # =========================================================
 
 def transform_decision_tree(frame, artifact):
-
     state = artifact["preprocessor"]
+    cols = state["feature_cols"]
 
-    feature_cols = state["feature_cols"]
-
-    X = frame.reindex(columns=feature_cols).copy()
-
+    X = frame.reindex(columns=cols).copy()
     X = X.replace([np.inf, -np.inf], np.nan)
+    X = X.fillna(state["medians"])
 
-    medians = state["medians"]
+    continuous = state["continuous_cols"]
 
-    X = X.fillna(medians)
-
-    continuous_cols = state["continuous_cols"]
-
-    if continuous_cols:
-
+    if continuous:
         min_values = state["min_values"]
-
         ranges = state["ranges"].replace(0, 1)
 
-        X.loc[:, continuous_cols] = (
-            X[continuous_cols] - min_values
+        X.loc[:, continuous] = (
+            X[continuous] - min_values
         ) / ranges
 
     return X.astype(float)
 
 
 def transform_knn(frame, artifact):
-
     state = artifact["preprocessor"]
+    cols = state["feature_cols"]
 
-    feature_cols = state["feature_cols"]
-
-    X = frame.reindex(columns=feature_cols).copy()
-
+    X = frame.reindex(columns=cols).copy()
     X = X.replace([np.inf, -np.inf], np.nan)
 
-    imputer = state["imputer"]
-
-    X_imputed = imputer.transform(X)
+    X_imputed = state["imputer"].transform(X)
 
     X = pd.DataFrame(
         X_imputed,
-        columns=feature_cols,
+        columns=cols,
         index=frame.index,
     )
 
-    continuous_cols = state["continuous_cols"]
+    continuous = state["continuous_cols"]
 
-    if continuous_cols:
-
-        scaler = state["scaler"]
-
-        X.loc[:, continuous_cols] = scaler.transform(
-            X[continuous_cols]
+    if continuous:
+        X.loc[:, continuous] = state["scaler"].transform(
+            X[continuous]
         )
 
     return X.astype(float)
 
 
 def transform_random_forest(frame, artifact):
+    cols = artifact["feature_cols"]
 
-    feature_cols = artifact["feature_cols"]
-
-    X = frame.reindex(columns=feature_cols).copy()
-
+    X = frame.reindex(columns=cols).copy()
     X = X.replace([np.inf, -np.inf], np.nan)
 
     if X.isna().any().any():
         raise ValueError(
             "Random Forest nhận được dữ liệu NaN. "
-            "Vui lòng kiểm tra dataset."
+            "Hãy kiểm tra dataset."
         )
 
     return X.astype(float)
 
 
 def transform_data(frame, artifact, algorithm):
-
     if algorithm == "Decision Tree":
         return transform_decision_tree(frame, artifact)
 
-    elif algorithm == "KNN":
+    if algorithm == "KNN":
         return transform_knn(frame, artifact)
 
-    elif algorithm == "Random Forest":
+    if algorithm == "Random Forest":
         return transform_random_forest(frame, artifact)
 
     raise ValueError("Thuật toán không hợp lệ.")
 
 
 # =========================================================
-# 7. PREDICTION PROBABILITY
+# 5. MODEL PREDICTION
 # =========================================================
 
 def get_probabilities(model, X, classes, algorithm):
-
     classes = np.asarray(classes)
 
-    # Random Forest Manual does not use predict_proba()
     if algorithm == "Random Forest":
-
         all_tree_preds = np.asarray(
             model.predict_all_trees(np.asarray(X))
         )
 
-        probabilities = np.column_stack([
-            np.mean(all_tree_preds == class_value, axis=0)
+        return np.column_stack([
+            np.mean(
+                all_tree_preds == class_value,
+                axis=0,
+            )
             for class_value in classes
         ])
 
-        return probabilities
-
-    # KNN and Decision Tree
     if hasattr(model, "predict_proba"):
-
-        probabilities = model.predict_proba(X)
+        probs = model.predict_proba(X)
 
         model_classes = np.asarray(
             getattr(model, "classes_", classes)
         )
 
-        # Reorder columns to artifact classes
         if not np.array_equal(model_classes, classes):
-
             reordered = np.zeros(
                 (len(X), len(classes)),
                 dtype=float,
             )
 
-            for i, class_value in enumerate(classes):
-
-                matches = np.where(
-                    model_classes == class_value
+            for i, value in enumerate(classes):
+                match = np.where(
+                    model_classes == value
                 )[0]
 
-                if len(matches) > 0:
-                    reordered[:, i] = probabilities[:, matches[0]]
+                if len(match):
+                    reordered[:, i] = probs[:, match[0]]
 
-            probabilities = reordered
+            probs = reordered
 
-        return probabilities
+        return probs
 
     predictions = model.predict(X)
 
-    probabilities = np.zeros(
-        (len(predictions), len(classes)),
-        dtype=float,
+    return np.column_stack([
+        (predictions == c).astype(float)
+        for c in classes
+    ])
+
+
+def class_label(value, target):
+    if target == "vote_bin":
+        return "Cao" if value == 1 else "Thấp"
+
+    return {
+        0: "Thấp",
+        1: "Trung bình",
+        2: "Cao",
+    }.get(int(value), str(value))
+
+
+def predict_frame(frame, artifact, algorithm, target):
+    X = transform_data(
+        frame,
+        artifact,
+        algorithm,
     )
 
-    for i, class_value in enumerate(classes):
-
-        probabilities[:, i] = (
-            predictions == class_value
-        ).astype(float)
-
-    return probabilities
-
-
-# =========================================================
-# 8. CLASS LABEL
-# =========================================================
-
-def get_class_label(value, target):
-
-    if target == "vote_bin":
-
-        if value == 0:
-            return "Thấp"
-
-        return "Cao"
-
-    if value == 0:
-        return "Thấp"
-
-    elif value == 1:
-        return "Trung bình"
-
-    return "Cao"
-
-
-# =========================================================
-# 9. PREDICT ALL MOVIES
-# =========================================================
-
-def predict_all_movies(df, artifact, algorithm, target):
-
-    model = artifact["model"]
+    X_input = (
+        np.asarray(X)
+        if algorithm == "Random Forest"
+        else X
+    )
 
     classes = np.asarray(artifact["classes"])
 
-    feature_cols = artifact["feature_cols"]
+    probs = get_probabilities(
+        artifact["model"],
+        X_input,
+        classes,
+        algorithm,
+    )
+
+    predicted = classes[
+        np.argmax(probs, axis=1)
+    ]
 
     high_class = np.max(classes)
 
-    results = []
+    high_idx = int(
+        np.where(classes == high_class)[0][0]
+    )
 
-    batch_size = 256
-
-    for start in range(0, len(df), batch_size):
-
-        end = min(start + batch_size, len(df))
-
-        batch = df.iloc[start:end].copy()
-
-        X = transform_data(
-            batch,
-            artifact,
-            algorithm,
-        )
-
-        if algorithm == "Random Forest":
-
-            X_input = np.asarray(X)
-
-        else:
-
-            X_input = X
-
-        probabilities = get_probabilities(
-            model,
-            X_input,
-            classes,
-            algorithm,
-        )
-
-        high_index = np.where(
-            classes == high_class
-        )[0][0]
-
-        high_probabilities = probabilities[:, high_index]
-
-        predictions = classes[
-            np.argmax(probabilities, axis=1)
-        ]
-
-        for i in range(len(batch)):
-
-            results.append({
-                "title": batch.iloc[i]["title"],
-                "predicted_class": get_class_label(
-                    predictions[i],
-                    target,
-                ),
-                "high_probability": float(
-                    high_probabilities[i]
-                ),
-            })
-
-    result_df = pd.DataFrame(results)
-
-    result_df = result_df.sort_values(
-        by="high_probability",
-        ascending=False,
-    ).reset_index(drop=True)
-
-    return result_df
+    return (
+        predicted,
+        probs,
+        probs[:, high_idx],
+    )
 
 
 # =========================================================
-# 10. MAIN APPLICATION
+# 6. CONTENT-BASED RECOMMENDATION
+# =========================================================
+
+def recommend_similar_movies(
+    df,
+    selected_index,
+    artifact,
+    algorithm,
+    target,
+    count=12,
+):
+    transformed = transform_data(
+        df,
+        artifact,
+        algorithm,
+    )
+
+    matrix = transformed.to_numpy(
+        dtype=np.float32
+    )
+
+    selected_vector = matrix[
+        selected_index:selected_index + 1
+    ]
+
+    similarities = cosine_similarity(
+        selected_vector,
+        matrix,
+    )[0]
+
+    similarities[selected_index] = -1
+
+    candidate_indices = np.argsort(
+        similarities
+    )[::-1][:count]
+
+    recommendations = df.iloc[
+        candidate_indices
+    ].copy()
+
+    recommendations["similarity"] = (
+        similarities[candidate_indices]
+    )
+
+    predicted, _, high_probability = predict_frame(
+        recommendations,
+        artifact,
+        algorithm,
+        target,
+    )
+
+    recommendations["model_prediction"] = [
+        class_label(value, target)
+        for value in predicted
+    ]
+
+    recommendations["high_probability"] = (
+        high_probability
+    )
+
+    return recommendations.reset_index(drop=True)
+
+
+# =========================================================
+# 7. DISPLAY HELPERS
+# =========================================================
+
+def movie_details(row):
+    parts = []
+
+    if pd.notna(row.get("release_date")):
+        parts.append(
+            str(row.get("release_date"))[:4]
+        )
+
+    if pd.notna(row.get("runtime")):
+        try:
+            parts.append(
+                f"{int(float(row.get('runtime')))} phút"
+            )
+        except (TypeError, ValueError):
+            pass
+
+    if pd.notna(row.get("original_language")):
+        parts.append(
+            str(row.get("original_language")).upper()
+        )
+
+    return (
+        " • ".join(parts)
+        if parts
+        else "Thông tin chi tiết chưa có"
+    )
+
+
+def render_movie_cards(recommendations):
+    columns = st.columns(4)
+
+    for i, (_, movie) in enumerate(
+        recommendations.iterrows()
+    ):
+        with columns[i % 4]:
+            title = escape(str(movie["title"]))
+            details = escape(movie_details(movie))
+
+            similarity = (
+                float(movie["similarity"]) * 100
+            )
+
+            prediction = escape(
+                str(movie["model_prediction"])
+            )
+
+            card_html = f"""
+            <div class="movie-card">
+                <div class="movie-rank">
+                    RECOMMENDATION #{i + 1}
+                </div>
+
+                <div class="movie-title">
+                    {title}
+                </div>
+
+                <div class="movie-meta">
+                    {details}
+                </div>
+
+                <div class="similarity">
+                    Độ tương đồng: {similarity:.1f}%
+                </div>
+
+                <div class="movie-meta">
+                    Dự đoán ML: {prediction}
+                </div>
+            </div>
+            """
+
+            st.html(
+                textwrap.dedent(card_html).strip()
+            )
+
+
+# =========================================================
+# 8. MAIN APP
 # =========================================================
 
 def main():
 
-    # Header
-    st.markdown(
+    st.sidebar.html(
         """
-        <div class="main-title">
-            🎬 MovieMind
-        </div>
-        <div class="sub-title">
-            Khám phá thế giới điện ảnh bằng Machine Learning.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # Sidebar
-    st.sidebar.markdown(
-        """
-        <h2 style="color:#F5B942;">
+        <h2 style="font-family:Playfair Display;color:#F2C18D;">
             🎬 MovieMind
         </h2>
-        <p style="color:#AAAAAA;">
-            Cinema Edition
+        <p style="color:#A9A1A0;">
+            Machine Learning Movie Recommendation
         </p>
-        <hr>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
-    st.sidebar.markdown(
-        "### Chọn thuật toán Machine Learning"
+    page = st.sidebar.radio(
+        "Điều hướng",
+        [
+            "🏠 Discover Movies",
+            "📊 Model Analytics",
+        ],
     )
+
+    st.sidebar.markdown("---")
 
     algorithm = st.sidebar.selectbox(
-        "Thuật toán",
+        "Thuật toán ML",
         [
             "KNN",
             "Decision Tree",
             "Random Forest",
         ],
-        label_visibility="collapsed",
-    )
-
-    st.sidebar.markdown(
-        "### Chọn bài toán phân loại"
     )
 
     target_option = st.sidebar.selectbox(
-        "Bài toán",
+        "Bài toán phân loại",
         [
             "2 lớp: Thấp / Cao",
             "3 lớp: Thấp / Trung bình / Cao",
         ],
-        label_visibility="collapsed",
     )
 
     target = (
@@ -514,25 +573,8 @@ def main():
         else "vote_class"
     )
 
-    st.sidebar.markdown("---")
-
-    st.sidebar.caption(
-        "MovieMind sử dụng ba thuật toán học máy "
-        "để phân loại và khám phá phim."
-    )
-
-    # Load dataset
     try:
-
         df = load_data()
-
-    except Exception as error:
-
-        st.error(f"Lỗi tải dataset: {error}")
-        st.stop()
-
-    # Load selected model
-    try:
 
         artifact = load_artifact(
             algorithm,
@@ -540,177 +582,200 @@ def main():
         )
 
     except Exception as error:
-
-        st.error(f"Lỗi tải mô hình: {error}")
+        st.error(
+            f"Không thể khởi tạo ứng dụng: {error}"
+        )
         st.stop()
 
-    # Movie selection
-    st.markdown("## 🔎 Khám phá phim")
+    # Hero banner
+    hero_html = """
+    <div class="hero">
+        <div class="hero-kicker">
+            YOUR PERSONAL CINEMA GUIDE
+        </div>
 
-    movie_titles = df["title"].astype(str).tolist()
+        <div class="hero-title">
+            Find your next<br>
+            great movie.
+        </div>
 
-    selected_title = st.selectbox(
-        "Chọn một bộ phim",
-        movie_titles,
+        <div class="hero-copy">
+            Khám phá những bộ phim có nội dung và đặc trưng tương đồng,
+            được phân tích bằng các thuật toán Machine Learning.
+        </div>
+    </div>
+    """
+
+    st.html(
+        textwrap.dedent(hero_html).strip()
     )
 
-    selected_indices = df.index[
+    # Movie selector
+    titles = df["title"].astype(str).tolist()
+
+    selected_title = st.selectbox(
+        "🔎 Tìm hoặc chọn bộ phim bạn yêu thích",
+        titles,
+        key="selected_movie_title",
+    )
+
+    selected_matches = df.index[
         df["title"].astype(str) == selected_title
     ].tolist()
 
-    if not selected_indices:
+    selected_index = selected_matches[0]
 
-        st.warning("Không tìm thấy phim.")
-        st.stop()
+    if page == "🏠 Discover Movies":
 
-    selected_index = selected_indices[0]
+        st.subheader("Because you watched...")
 
-    selected_movie = df.iloc[[selected_index]].copy()
-
-    # Predict selected movie
-    try:
-
-        X_selected = transform_data(
-            selected_movie,
-            artifact,
-            algorithm,
+        st.markdown(
+            f"### **{selected_title}**"
         )
 
-        if algorithm == "Random Forest":
-            X_input = np.asarray(X_selected)
-        else:
-            X_input = X_selected
-
-        classes = np.asarray(artifact["classes"])
-
-        probabilities = get_probabilities(
-            artifact["model"],
-            X_input,
-            classes,
-            algorithm,
-        )[0]
-
-        predicted_class = classes[
-            np.argmax(probabilities)
-        ]
-
-        high_class = np.max(classes)
-
-        high_index = np.where(
-            classes == high_class
-        )[0][0]
-
-        high_probability = probabilities[high_index]
-
-    except Exception as error:
-
-        st.error(f"Lỗi dự đoán: {error}")
-        st.exception(error)
-        st.stop()
-
-    # Result
-    st.markdown("---")
-
-    st.markdown("## 🎯 Kết quả phân loại")
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-
-        st.metric(
-            "Tên phim",
-            selected_title,
+        st.caption(
+            "Hệ thống tìm phim tương tự bằng Cosine Similarity "
+            "trên vector đặc trưng đã tiền xử lý của dataset TMDB."
         )
 
-    with col2:
+        info1, info2, info3 = st.columns(3)
 
-        st.metric(
-            "Dự đoán",
-            get_class_label(
-                predicted_class,
-                target,
-            ),
+        with info1:
+            st.metric(
+                "Thuật toán dự đoán",
+                algorithm,
+            )
+
+        with info2:
+            st.metric(
+                "Số phim trong dữ liệu",
+                f"{len(df):,}",
+            )
+
+        with info3:
+            st.metric(
+                "Kiểu gợi ý",
+                "Content-based",
+            )
+
+        try:
+            with st.spinner(
+                "Đang tìm những bộ phim tương tự..."
+            ):
+                recommendations = recommend_similar_movies(
+                    df,
+                    selected_index,
+                    artifact,
+                    algorithm,
+                    target,
+                    count=12,
+                )
+
+            st.subheader("Recommended for you")
+
+            st.caption(
+                "Danh sách được xếp theo độ tương đồng nội dung; "
+                "nhãn ML là dự đoán mức đánh giá, "
+                "không phải điểm đánh giá thực tế."
+            )
+
+            render_movie_cards(recommendations)
+
+        except Exception as error:
+            st.error(
+                f"Không thể tạo danh sách gợi ý: {error}"
+            )
+            st.exception(error)
+
+    else:
+
+        st.subheader("Model Analytics")
+
+        st.caption(
+            "Phân tích dự đoán của mô hình đã chọn "
+            "cho bộ phim hiện tại."
         )
 
-    with col3:
-
-        st.metric(
-            "Xác suất lớp Cao",
-            f"{high_probability * 100:.2f}%",
-        )
-
-    # Probability chart
-    st.markdown("### 📊 Xác suất các lớp")
-
-    probability_df = pd.DataFrame({
-        "Lớp": [
-            get_class_label(c, target)
-            for c in classes
-        ],
-        "Xác suất (%)": probabilities * 100,
-    })
-
-    st.bar_chart(
-        probability_df.set_index("Lớp")
-    )
-
-    # Recommendations
-    st.markdown("---")
-
-    st.markdown(
-        "## 🍿 Top 10 phim được dự đoán có đánh giá cao"
-    )
-
-    try:
-
-        with st.spinner(
-            f"Đang phân tích dữ liệu bằng {algorithm}..."
-        ):
-
-            ranking_df = predict_all_movies(
-                df,
+        try:
+            predicted, probabilities, high_probability = predict_frame(
+                df.iloc[[selected_index]],
                 artifact,
                 algorithm,
                 target,
             )
 
-        top_10 = ranking_df.head(10)
-
-        for index, row in top_10.iterrows():
-
-            st.markdown(
-                f"""
-                <div class="movie-card">
-                    <div class="movie-name">
-                        #{index + 1} - {row['title']}
-                    </div>
-                    <div class="movie-info">
-                        Phân loại: {row['predicted_class']}
-                        &nbsp; | &nbsp;
-                        Xác suất lớp Cao:
-                        {row['high_probability'] * 100:.2f}%
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            classes = np.asarray(
+                artifact["classes"]
             )
 
-    except Exception as error:
+            cols = st.columns(3)
 
-        st.error(
-            f"Lỗi khi tạo danh sách phim: {error}"
-        )
-        st.exception(error)
+            cols[0].metric(
+                "Phim đang phân tích",
+                selected_title,
+            )
+
+            cols[1].metric(
+                "Nhãn dự đoán",
+                class_label(
+                    predicted[0],
+                    target,
+                ),
+            )
+
+            cols[2].metric(
+                "Xác suất lớp Cao",
+                f"{high_probability[0] * 100:.2f}%",
+            )
+
+            probability_df = pd.DataFrame({
+                "Lớp": [
+                    class_label(c, target)
+                    for c in classes
+                ],
+                "Xác suất (%)": (
+                    probabilities[0] * 100
+                ),
+            })
+
+            st.markdown(
+                "### Xác suất dự đoán theo từng lớp"
+            )
+
+            st.bar_chart(
+                probability_df.set_index("Lớp")
+            )
+
+            st.markdown(
+                "### Cấu hình mô hình"
+            )
+
+            st.write({
+                "Algorithm": algorithm,
+                "Target": target,
+                "Model classes": [
+                    int(c) for c in classes
+                ],
+                "Features": len(
+                    artifact["feature_cols"]
+                ),
+            })
+
+        except Exception as error:
+            st.error(
+                f"Lỗi khi phân tích mô hình: {error}"
+            )
+            st.exception(error)
 
     st.markdown("---")
 
     st.caption(
-        "MovieMind | Cinema Edition | Machine Learning Project"
+        "MovieMind • Machine Learning Movie Recommendation System"
     )
 
 
 # =========================================================
-# 11. RUN
+# 9. RUN
 # =========================================================
 
 if __name__ == "__main__":
