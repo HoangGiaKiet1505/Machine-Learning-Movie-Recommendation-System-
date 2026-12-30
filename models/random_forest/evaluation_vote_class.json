@@ -1,0 +1,72 @@
+{
+    "target": "vote_class",
+    "best_params": {
+        "n_trees": 25,
+        "m_features": 32,
+        "criterion": "gini",
+        "feature_mode": "per_node",
+        "max_depth": 8,
+        "min_samples_split": 10,
+        "seed": 42
+    },
+    "test_metrics": {
+        "accuracy": 0.5256588072122053,
+        "precision_macro": 0.5538614430351251,
+        "recall_macro": 0.5276691441672892,
+        "f1_macro": 0.48482881779734205,
+        "confusion_matrix": [
+            [
+                211,
+                13,
+                9
+            ],
+            [
+                154,
+                40,
+                42
+            ],
+            [
+                95,
+                29,
+                128
+            ]
+        ],
+        "classification_report": {
+            "0": {
+                "precision": 0.45869565217391306,
+                "recall": 0.9055793991416309,
+                "f1-score": 0.6089466089466089,
+                "support": 233.0
+            },
+            "1": {
+                "precision": 0.4878048780487805,
+                "recall": 0.1694915254237288,
+                "f1-score": 0.25157232704402516,
+                "support": 236.0
+            },
+            "2": {
+                "precision": 0.7150837988826816,
+                "recall": 0.5079365079365079,
+                "f1-score": 0.5939675174013921,
+                "support": 252.0
+            },
+            "accuracy": 0.5256588072122053,
+            "macro avg": {
+                "precision": 0.5538614430351251,
+                "recall": 0.5276691441672892,
+                "f1-score": 0.48482881779734205,
+                "support": 721.0
+            },
+            "weighted avg": {
+                "precision": 0.5578351671213172,
+                "recall": 0.5256588072122053,
+                "f1-score": 0.48673431824147095,
+                "support": 721.0
+            }
+        }
+    },
+    "split": {
+        "train": 3362,
+        "test": 721
+    }
+}
