@@ -22,18 +22,20 @@ Tiền xử lý từ `tmdb_5000_movies.csv` + `tmdb_5000_credits.csv`:
 Movie-Recommendation/
 ├── README.md
 ├── docs/
+│   ├── knn-report.md                  ✅ Lợi (KNN)
+│   ├── decision-tree-report.md        ✅ Kiệt (Decision Tree)
 │   ├── random-forest-report.md        ✅ Vĩ (Random Forest)
-│   ├── integration-guide.md           ✅ Hướng dẫn chung
-│   └── ... (báo cáo KNN, Decision Tree)
+│   └── integration-guide.md           ✅ Hướng dẫn chung
 ├── dataset/
 │   └── movies_tmdb_clean.csv          ✅ Dữ liệu phim chính (TMDB)
 ├── src/
-│   ├── knn_loi.ipynb / knn.py         ⏳ Lợi
-│   ├── decision_tree_kiet.ipynb       ⏳ Kiệt
-│   └── random_forest_vinh.ipynb       ✅ Vĩ (Random Forest)
-├── models/                            ⏳ Mô hình đã huấn luyện
-├── app/                               ⏳ Giao diện Streamlit (Kiệt)
-└── requirements.txt                   ⏳ Danh sách thư viện
+│   ├── knn_loi.py & train_knn_loi.py                     ✅ Lợi
+│   ├── decision_tree_kiet.py & train_decision_tree_kiet.py ✅ Kiệt
+│   └── random_forest_vinh.py & train_random_forest_vinh.py ✅ Vĩ
+├── models/                            ✅ 6 file .joblib + 6 file evaluation_*.json
+├── app/
+│   └── app.py                         ✅ Giao diện Streamlit (Kiệt)
+└── requirements.txt                   ✅ Danh sách thư viện
 ```
 
 ## 3. Hợp nhất dữ liệu & nhãn (đồng bộ 3 mô hình)
@@ -70,8 +72,8 @@ Với Random Forest của Vĩ: `RandomForestManual(n_trees=25, m_features=32, cr
 
 ## 6. Trạng thái hiện tại
 
-| Thành viên | Phần việc | Nhánh riêng | Đã gộp vào `integration-common` |
+| Thành viên | Phần việc | Nhánh riêng | Đã gộp vào `main` |
 |---|---|---|---|
-| Lợi | KNN | chưa push | ⏳ chưa có |
-| Kiệt | Decision Tree + tích hợp Streamlit | chưa push | ⏳ chưa có |
+| **Lợi** | **KNN + báo cáo (TMDB)** | `member1-loi-knn` ✅ | **✅ đã gộp** |
+| **Kiệt** | **Decision Tree + tích hợp Streamlit + báo cáo** | `member2-kiet-decision-tree-manual` ✅ | **✅ đã gộp** |
 | **Vĩ** | **Random Forest + báo cáo (TMDB)** | `member3-vinh-random-forest` ✅ | **✅ đã gộp** |

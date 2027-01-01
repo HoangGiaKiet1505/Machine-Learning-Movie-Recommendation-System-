@@ -75,7 +75,7 @@ Khoảng cách **Cosine** cho kết quả vượt trội nhất vì vector đặ
 
 ## 4. Nhận xét & vai trò trong hệ thống gợi ý phim
 
-- So với Decision Tree (`71,84%`) và Random Forest (`71,43%`) trên bài toán 2 lớp, KNN đạt độ chính xác phân lớp thấp hơn khoảng `~4,5%` do chịu ảnh hưởng của **lời nguyền số chiều** khi tất cả `1.039` cột (bao gồm hơn 900 cột từ khóa và hãng phim thưa) đều tham gia tính khoảng cách với trọng số ngang nhau, trong khi mô hình cây chỉ chọn các đặc trưng có mức giảm impurity cao nhất.
+- So với Decision Tree (`72,26%`) và Random Forest (`71,43%`) trên bài toán 2 lớp, KNN đạt độ chính xác phân lớp thấp hơn khoảng `~4,5%–5,3%` do chịu ảnh hưởng của **lời nguyền số chiều** khi tất cả `1.039` cột (bao gồm hơn 900 cột từ khóa và hãng phim thưa) đều tham gia tính khoảng cách với trọng số ngang nhau, trong khi mô hình cây chỉ chọn các đặc trưng có mức giảm impurity cao nhất.
 - Bù lại, KNN có ưu thế tự nhiên nhất cho hệ thống gợi ý phim thông qua hàm `recommend_similar_movies` trong `src/knn_loi.py`: tìm trực tiếp **Top-K bộ phim có nội dung gần nhất** với phim người dùng chọn (ví dụ *The Dark Knight* → *The Dark Knight Rises*, *Batman Begins*; *Toy Story* → *Toy Story 2*, *Monsters, Inc.*, *Up*).
 
 ## 5. File kết quả xuất ra

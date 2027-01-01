@@ -76,8 +76,10 @@ Movie-Recommendation/
 ├── README.md
 │
 ├── docs/
-│   ├── project-proposal.md
-│   └── task-assignment.md
+│   ├── integration-guide.md
+│   ├── knn-report.md
+│   ├── decision-tree-report.md
+│   └── random-forest-report.md
 │
 ├── dataset/
 │
@@ -100,9 +102,9 @@ Movie-Recommendation/
 
 ## 8. Trạng thái dự án
 
-**Current Status:** Initial Setup
+**Current Status:** Integrated & Tested
 
-Dự án đang trong giai đoạn khởi tạo. Nhóm đang chuẩn bị tài liệu, thống nhất phương pháp thực hiện và lựa chọn dữ liệu trước khi triển khai các mô hình.
+Nhóm đã hoàn thiện tiền xử lý dữ liệu TMDB (`4.803` phim × `1.039` đặc trưng), triển khai 3 thuật toán tự cài đặt bằng NumPy (KNN, Decision Tree, Random Forest) cho 2 bài toán (`vote_bin` và `vote_class`), lưu đầy đủ mô hình/báo cáo đánh giá và tích hợp vào ứng dụng Streamlit (`app/app.py`).
 
 ## 9. Nguồn dữ liệu tham khảo
 

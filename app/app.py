@@ -40,8 +40,10 @@ MODEL_FILES = {
     },
 }
 
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
+for path_entry in (PROJECT_ROOT, SRC_DIR):
+    path_str = str(path_entry)
+    if path_str not in sys.path:
+        sys.path.insert(0, path_str)
 
 try:
     from random_forest_vinh import RandomForestManual
@@ -277,6 +279,26 @@ def transform_data(frame, artifact, algorithm):
     raise ValueError("Thuật toán không hợp lệ.")
 
 
+def transform_for_similarity(frame, artifact, algorithm):
+    X = transform_data(frame, artifact, algorithm)
+    if algorithm != "Random Forest":
+        return X
+
+    # Random Forest dùng dữ liệu thô để dự đoán, nhưng Cosine Similarity
+    # cần scale các cột liên tục về [0, 1] để không bị release_year lấn át.
+    continuous_cols = [
+        col for col in X.columns
+        if not set(X[col].dropna().unique()).issubset({0.0, 1.0})
+    ]
+    if continuous_cols:
+        min_values = X[continuous_cols].min()
+        ranges = (X[continuous_cols].max() - min_values).replace(0, 1.0)
+        X = X.copy()
+        X.loc[:, continuous_cols] = (X[continuous_cols] - min_values) / ranges
+
+    return X.astype(float)
+
+
 # =========================================================
 # 5. MODEL PREDICTION
 # =========================================================
@@ -392,7 +414,7 @@ def recommend_similar_movies(
     target,
     count=12,
 ):
-    transformed = transform_data(
+    transformed = transform_for_similarity(
         df,
         artifact,
         algorithm,
@@ -611,19 +633,31 @@ def main():
     )
 
     # Movie selector
-    titles = df["title"].astype(str).tolist()
+    title_counts = df["title"].astype(str).value_counts()
 
-    selected_title = st.selectbox(
-        "🔎 Tìm hoặc chọn bộ phim bạn yêu thích",
-        titles,
-        key="selected_movie_title",
+    def format_movie_option(index):
+        row = df.iloc[index]
+        title = str(row["title"])
+        if title_counts.get(title, 0) > 1:
+            if pd.notna(row.get("release_date")):
+                suffix = str(row["release_date"])[:4]
+            elif pd.notna(row.get("id")):
+                suffix = f"ID {row['id']}"
+            else:
+                suffix = f"#{index}"
+            return f"{title} ({suffix})"
+        return title
+
+    selected_index = int(
+        st.selectbox(
+            "🔎 Tìm hoặc chọn bộ phim bạn yêu thích",
+            list(range(len(df))),
+            format_func=format_movie_option,
+            key="selected_movie_index",
+        )
     )
 
-    selected_matches = df.index[
-        df["title"].astype(str) == selected_title
-    ].tolist()
-
-    selected_index = selected_matches[0]
+    selected_title = format_movie_option(selected_index)
 
     if page == "🏠 Discover Movies":
 

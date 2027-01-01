@@ -93,11 +93,20 @@ def fit_preprocessor(X_train):
         if col not in binary_cols
     ]
 
-    medians = X_train.median().fillna(0.0)
+    medians = pd.Series(
+        X_train.median().fillna(0.0).to_numpy(dtype=float),
+        index=pd.Index([str(c) for c in X_train.columns], dtype=object),
+    )
     train_imputed = X_train.fillna(medians)
 
-    min_values = train_imputed[continuous_cols].min()
-    max_values = train_imputed[continuous_cols].max()
+    min_values = pd.Series(
+        train_imputed[continuous_cols].min().to_numpy(dtype=float),
+        index=pd.Index([str(c) for c in continuous_cols], dtype=object),
+    )
+    max_values = pd.Series(
+        train_imputed[continuous_cols].max().to_numpy(dtype=float),
+        index=pd.Index([str(c) for c in continuous_cols], dtype=object),
+    )
 
     ranges = (max_values - min_values).replace(0, 1.0)
 
@@ -110,9 +119,9 @@ def fit_preprocessor(X_train):
         "medians": medians,
         "min_values": min_values,
         "ranges": ranges,
-        "binary_cols": binary_cols,
-        "continuous_cols": continuous_cols,
-        "feature_cols": list(X_train.columns),
+        "binary_cols": [str(c) for c in binary_cols],
+        "continuous_cols": [str(c) for c in continuous_cols],
+        "feature_cols": [str(c) for c in X_train.columns],
     }
 
     return train_imputed, state
